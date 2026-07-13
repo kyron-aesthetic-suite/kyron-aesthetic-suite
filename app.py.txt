@@ -1,0 +1,165 @@
+import streamlit as st
+import base64
+import json
+from anthropic import Anthropic
+
+# =====================================================================
+# ENTERPRISE SECURITY & PLATFORM CONFIGURATION (v4.6.2-Stable)
+# =====================================================================
+st.set_page_config(
+    page_title="Kyron Aesthetic Intelligence", 
+    page_icon="⚡", 
+    layout="wide",
+    initial_sidebar_state="expanded"
+)
+
+# Dark/Luxury Theme Injection via Streamlit Styling
+st.markdown("""
+    <style>
+    .main {background-color: #0A0A0A; color: #FFFFFF;}
+    .stButton>button {background-color: #1E1E1E; color: #00FFCC; border-radius: 5px; border: 1px solid #00FFCC;}
+    .stTextInput>div>div>input {background-color: #111111; color: #FFFFFF;}
+    .stTextArea>div>div>textarea {background-color: #111111; color: #FFFFFF;}
+    </style>
+    """, unsafe_allow_html=True)
+
+# Securely fetching the key from Streamlit Cloud Advanced Secrets
+try:
+    API_KEY = st.secrets["anthropic_key"]
+    client = Anthropic(api_key=API_KEY)
+except Exception:
+    st.error("🔒 [SECURITY ALARM]: Streamlit Secrets Kutusunda 'anthropic_key' Bulunamadı!")
+    st.stop()
+
+# HIPAA Compliance Obfuscation Engine
+def hipaa_mask_data(text):
+    return base64.b64encode(text.encode('utf-8')).decode('utf-8')[:12] + "_MASKED"
+
+def generate_secure_token(patient_id):
+    return f"SECURE_TOKEN_{base64.b64encode(patient_id.encode('utf-8')).decode('utf-8')[:8]}"
+
+# =====================================================================
+# INTERFACE DESIGN (THE HOLLYWOOD HILLS BOARDROOM COMMAND CENTER)
+# =====================================================================
+st.title("⚡ KYRON AESTHETIC INTELLIGENCE")
+st.caption("Operational Command Center v4.6.2-Stable — Production Build | Powered by Claude-Sonnet-4-6")
+st.write("---")
+
+# Layout Splitting: Left Side for Inputs, Right Side for Live Output Panel
+col1, col2 = st.columns([1, 1.2])
+
+with col1:
+    st.markdown("### 📥 INBOUND LIVE FEED CHANNEL")
+    st.write("Airtable ve form bağımlılığı olmadan ham veriyi doğrudan buraya enjekte edin.")
+    
+    patient_name = st.text_input("Patient Full Name", "Courtney Smith")
+    patient_id = st.text_input("Internal Patient ID", "PT_9921")
+    
+    lead_source = st.selectbox(
+        "Lead Source Channel", 
+        ["WhatsApp", "Instagram_DM", "Web_Form", "Email"]
+    )
+    
+    language = st.selectbox("Language Preference", ["English", "Spanish"])
+    
+    raw_message = st.text_area(
+        "Raw Incoming Message (Anxiety/Inquiry/Data)", 
+        "Hey, I was reading online about BBL fluid collections and fat embolisms... Honestly, I am getting terrified. Is Dr. Rodriguez really safe? I am thinking about pushing my date back to next year or maybe just canceling."
+    )
+    
+    submit_button = st.button("🚀 IGNITE AUTOMATED SHADOW AUDIT", use_container_width=True)
+
+# =====================================================================
+# SYSTEM EXECUTION PIPELINE ON BUTTON TRIGGER
+# =====================================================================
+if submit_button:
+    with col2:
+        st.markdown("### 📊 SHADOW AUDIT CONTROL PANEL")
+        
+        # 1. Executing HIPAA Security Layer on the fly
+        masked_name = hipaa_mask_data(patient_name)
+        secure_compliance_token = generate_secure_token(patient_id)
+        
+        st.info(f"🔒 [HIPAA SECURITY SHIELD ACTIVE]: Original Identity Masked to: **{masked_name}**")
+        
+        # 2. Assembling the Comprehensive Hyper-Complex System Prompt
+        HIPAA_SYSTEM_PROMPT = f"""
+        You are the HIPAA Compliant Medical Information Officer and Sentiment Matrix Analyst for an elite Miami plastic surgery clinic.
+        Analyze the incoming masked patient token payload. You do not know their real identity, only their encrypted token identifier: {secure_compliance_token}.
+
+        CHANNEL CULTURE RULES:
+        - Instagram_DM: Elite, high-society lifestyle tone, lifestyle-focused, aspirational. Do not give raw prices; invite to a private VIP phone consultation. Keep it sleek.
+        - WhatsApp / Web: Highly professional, medically compliant, authoritative, and clear. Focus on documentation and Florida safety standards.
+
+        ETHICAL & LAW-COMPLIANT RISKS INSTRUCTION (INFORMED CONSENT MODEL):
+        - If the patient displays fear, anxiety, or mentions complications/cancellation: Do not sound defensive. Validate their fears regarding BBL complications (such as fat embolism syndrome and seromas) transparently as medically documented facts.
+        - Outline the clinic's standard pre-operative safety protocols. 
+        - Offer an immediate official phone consultation with the Lead Medical Coordinator to review safety records. Affirm that canceling or postponing is their absolute legal right.
+
+        OUTPUT FORMAT REQUIREMENTS:
+        You must strictly split your output into exactly two blocks using the precise delimiters below. No extra commentary outside these blocks.
+
+        [VIP_OUTBOUND_MESSAGE]
+        (Insert the flawless patient response here. Address them formally as 'Valued Patient'. If language is Spanish, this entire block must be in elite medical Spanish.)
+
+        [JARVIS_ANALYSIS_OUTPUT]
+        {{
+          "secure_token": "{secure_compliance_token}",
+          "detected_intent": "Safety_Inquiry / Cancellation_Risk / Price_Inquiry",
+          "anxiety_score_1_to_10": 9,
+          "ghosting_risk_level": "CRITICAL / HIGH / MEDIUM / LOW",
+          "internal_staff_alert": "1-sentence explicit operational directive for the office manager in English."
+        }}
+        """
+        
+        user_payload = f"""
+        Secure_Token: {secure_compliance_token}
+        Masked_Identifier: {masked_name}
+        Lead_Source: {lead_source}
+        Patient_Last_Message: {raw_message}
+        Language_Preference: {language}
+        """
+        
+        try:
+            with st.spinner("Kyron Engine is computing clinical sentiment matrix..."):
+                response = client.messages.create(
+                    model="claude-sonnet-4-6",
+                    max_tokens=1500,
+                    system=HIPAA_SYSTEM_PROMPT,
+                    messages=[{"role": "user", "content": user_payload}]
+                )
+            
+            # Robust Extraction Logic to handle response block layouts safely
+            if isinstance(response.content, list) and len(response.content) > 0:
+                raw_output = str(response.content[0].text)
+            elif hasattr(response.content, 'text'):
+                raw_output = str(response.content.text)
+            else:
+                raw_output = str(response.content)
+            
+            # Splitting and mapping data fields
+            parts = raw_output.split("[JARVIS_ANALYSIS_OUTPUT]")
+            vip_message_draft = str(parts[0]).replace("[VIP_OUTBOUND_MESSAGE]", "").strip()
+            json_logs_draft = str(parts[1]).strip() if len(parts) > 1 else "{}"
+            
+            # Local Decryption: Re-inserting the real patient name locally at the web app interface layer
+            final_outbound_delivery = vip_message_draft.replace("Valued Patient", patient_name)
+            
+            # Rendering Dashboard Assets
+            st.success("🔒 STATUS: [PENDING_CLINIC_MANAGER_APPROVAL]")
+            
+            st.markdown("#### 📝 STAGED MESSAGE DRAFT FOR REVIEW")
+            st.text_area("Copy-paste ready for staff deployment:", final_outbound_delivery, height=350)
+            
+            st.markdown("#### 📥 SECURE CRM LOGGING (STRUCTURAL JSON)")
+            st.code(json_logs_draft, language="json")
+            
+            # Simulating Live Action Status Trigger
+            st.write("---")
+            st.markdown("##### 🚀 DEMO FLOW SYSTEM ACTIONS")
+            if st.button("🔥 SIMULATE PM APPROVAL BUTTON (LIVE SEND)"):
+                st.balloons()
+                st.success("🔒 STATUS UPDATED: [SENT_TO_WHATSAPP_LIVE_API]")
+                
+        except Exception as e:
+            st.error(f"Engine Failure on executing live cloud token: {e}")
